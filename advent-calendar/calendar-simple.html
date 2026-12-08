@@ -181,7 +181,7 @@
     <div class="panel">
       <div class="day" id="dlgDay"></div>
       <h2 id="dlgTitle"></h2>
-      <p class="q" id="dlgQ">Who's under the beard?</p>
+      <p class="q" id="dlgQ">Who's the Classic Clause?</p>
       <div class="opts" id="opts" role="group" aria-label="Choose the try scorer"></div>
       <div class="result" id="result" role="status" aria-live="polite">
         <div class="who">
@@ -212,6 +212,7 @@
      options      – 3 or 4 player names to choose from
      answer       – position of the correct name in options (0 = first)
      reveal       – one line shown after the guess (e.g. match and minute)
+     videoFit     – optional: "contain" or "cover" for this door only (overrides CONFIG.videoFit)
      headshot     – the scorer's headshot (square, transparent or plain background,
                     head in the middle with space above for the hat)
      hat          – optional nudge for the Santa hat if a photo is framed differently,
@@ -224,6 +225,7 @@ const CONFIG = {
   timeZone: "Australia/Sydney",
   specialDoors: [24],
   videoAspect: "4 / 5",          // shape of every clip (width / height); the video box is locked to this
+  videoFit: "contain",           // "contain" = whole clip, bars if the shape differs; "cover" = fills the box, crops the edges (e.g. side bars off 16:9). Direct video files only, not player embeds
   doors: {}
 };
 // Placeholder content for all 24 doors — replace with the real tries.
@@ -404,11 +406,13 @@ function countdownThenPlay(el, v) {
 let current = null;
 function setVideo(src, kind, autoplay, answered) {
   const v = $("vid");
+  const d = CONFIG.doors[current] || {};
+  const fit = (d.videoFit || CONFIG.videoFit) === "cover" ? "cover" : "contain";
   // Before the guess: a "Who's Santa?" label. After the guess: a Santa / player toggle.
   const label = answered ? toggleHTML(kind) : `<span class="label ${kind}">${kind === "santa" ? "Who's Santa?" : "The reveal"}</span>`;
   if (!src) { v.innerHTML = `<div class="ph">${kind === "santa" ? "Santa clip" : "Reveal clip"} goes here</div>` + label; return; }
   if (/\.(mp4|webm|mov)(\?|$)|^(data:video|blob:)/i.test(src)) {
-    v.innerHTML = `<video src="${src}" controls playsinline preload="auto"></video>` + label;
+    v.innerHTML = `<video src="${src}" controls playsinline preload="auto" style="object-fit:${fit}"></video>` + label;
     const el = v.querySelector("video");
     el.addEventListener("error", () => { v.insertAdjacentHTML("beforeend", `<div class="ph" style="background:#000">Video couldn't load. Check the file link for this door.</div>`); });
     if (autoplay && kind === "santa" && !answered) countdownThenPlay(el, v);
@@ -482,7 +486,7 @@ function showDoor(n, cell) {
   });
   const g = state.guesses[n];
   if (g === undefined) {
-    $("dlgQ").textContent = "Who's under the beard?";
+    $("dlgQ").textContent = "Who's the Classic Clause?";
     $("result").classList.remove("show"); $("replay").hidden = true;
     setVideo(c.santaVideo, "santa", true);
   } else {
