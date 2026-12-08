@@ -1,15 +1,25 @@
-<!-- Christmas Classics Calendar embed.
-     Option A (recommended): two lines. The frame resizes itself to fit, so the CMS can't cut it off.
-     Change both addresses to where the calendar is hosted.
+<!-- Classic Clause Calendar embed.
+     PRODUCTION = Option A (8 Dec 2026): the CMS embed block allows <script>. Two lines; the frame
+     resizes itself to fit the calendar, so nothing is cut off. Hosted on GitHub Pages for now.
      Use calendar-simple.html (dark, on brand) or calendar-festive.html (red, snow). -->
-<div data-christmas-classics data-src="https://YOUR-HOST/christmas-classics/calendar-simple.html"></div>
-<script src="https://YOUR-HOST/christmas-classics/embed.js" defer></script>
+<div data-christmas-classics data-src="https://deanstagg.github.io/christmas-classics/advent-calendar/calendar-simple.html"></div>
+<script src="https://deanstagg.github.io/christmas-classics/advent-calendar/embed.js" defer></script>
 
-<!-- Option B: only if the CMS strips <script> tags. The frame can't resize itself,
-     so give it a fixed height tall enough for the calendar (adjust to suit). -->
+<!-- Login gate (SAFE-8203): the calendar can't see login status from inside its frame, so the
+     gate wraps the embed on the NRL page. Put the div inside the gate's template and keep the
+     script outside it; embed.js mounts the calendar whenever the gate adds the div. -->
 <!--
-<iframe src="https://YOUR-HOST/christmas-classics/calendar-simple.html"
-        title="Christmas Classics Calendar"
+<template class="feature-gate__real">
+  <div data-christmas-classics data-src="https://deanstagg.github.io/christmas-classics/advent-calendar/calendar-simple.html"></div>
+</template>
+<script src="https://deanstagg.github.io/christmas-classics/advent-calendar/embed.js" defer></script>
+-->
+
+<!-- Option B (fallback only, if a page strips <script>): fixed-height iframe. The calendar shrinks
+     its doors to fit the frame. Suggested heights: 1200px mobile, 900px desktop. -->
+<!--
+<iframe src="https://deanstagg.github.io/christmas-classics/advent-calendar/calendar-simple.html"
+        title="Classic Clause Calendar"
         allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen
-        style="width:100%;height:1400px;border:0;display:block"></iframe>
+        style="width:100%;height:1200px;border:0;display:block"></iframe>
 -->

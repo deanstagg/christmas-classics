@@ -1,4 +1,4 @@
-/* Christmas Classics Calendar — embed helper.
+/* Classic Clause Calendar — embed helper.
    Put this where the calendar should appear:
      <div data-christmas-classics data-src="https://YOUR-HOST/christmas-classics/calendar-simple.html"></div>
      <script src="https://YOUR-HOST/christmas-classics/embed.js" defer></script>
@@ -9,8 +9,9 @@
     if (holder.dataset.ccMounted) return;
     holder.dataset.ccMounted = "1";
     var f = document.createElement("iframe");
-    f.src = holder.getAttribute("data-src");
-    f.title = holder.getAttribute("data-title") || "Christmas Classics Calendar";
+    var src = holder.getAttribute("data-src");
+    f.src = src + (src.indexOf("?") < 0 ? "?" : "&") + "autoheight=1";   // tells the calendar this frame resizes itself
+    f.title = holder.getAttribute("data-title") || "Classic Clause Calendar";
     f.setAttribute("allow", "fullscreen; autoplay; encrypted-media; picture-in-picture");
     f.setAttribute("allowfullscreen", "");
     f.setAttribute("scrolling", "no");
@@ -35,4 +36,7 @@
   }
   function init() { document.querySelectorAll("[data-christmas-classics]").forEach(mount); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+  // The login gate (SAFE-8203) may add the holder after page load (from <template class="feature-gate__real">):
+  // watch for it so the calendar still mounts. Safe to load this file more than once.
+  if (window.MutationObserver) new MutationObserver(init).observe(document.documentElement, { childList: true, subtree: true });
 })();

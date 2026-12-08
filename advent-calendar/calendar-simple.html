@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Christmas Classics Calendar</title>
+<title>Classic Clause Calendar</title>
 <style>
   /* ===== THEME — swap these for brand colours/fonts ===== */
   :root {
@@ -150,11 +150,20 @@
     html.embedded dialog { height: auto; width: 100%; max-width: 100%; }
     html.embedded .vid { height: auto; width: 100%; }
   }
+  /* doors sized to fit a fixed-height frame (see fitToFrame) */
+  html { background: var(--bg-2); }
+  .grid.fit .num { font-size: max(16px, calc(var(--cell) * .27)); }
+  .grid.fit .mon, .grid.fit .tag { font-size: max(8px, calc(var(--cell) * .072)); }
+  .grid.fit .tag { margin-top: max(2px, calc(var(--cell) * .04)); }
+  .grid.fit .mon { margin-bottom: max(1px, calc(var(--cell) * .025)); }
+  .grid.fit .pill { font-size: max(8px, calc(var(--cell) * .08)); }
+  .grid.fit .cnr { font-size: max(8px, calc(var(--cell) * .075)); }
+  html.embedded body { padding-bottom: clamp(16px, 4vw, 40px); }
 </style>
 </head>
 <body>
 <header>
-  <h1 id="title">Christmas Classics Calendar</h1>
+  <h1 id="title">Classic Clause Calendar</h1>
   <p class="sub" id="subtitle">Guess who is Santa delivering on the big stage.</p>
   <div class="scorebar" aria-live="polite">
     <span>Score <b id="score">0</b> / <span id="played">0</span></span>
@@ -220,7 +229,7 @@ const CONFIG = {
 // Placeholder content for all 24 doors — replace with the real tries.
 for (let n = 1; n <= 24; n++) {
   CONFIG.doors[n] = {
-    title: `Christmas Classics #${25 - n}`,
+    title: `Classic Clause #${25 - n}`,
     santaVideo: "",
     revealVideo: "",
     options: ["Player A", "Player B", "Player C", "Player D"],
@@ -231,7 +240,7 @@ for (let n = 1; n <= 24; n++) {
 }
 // Day 1 — real content
 CONFIG.doors[1] = Object.assign(CONFIG.doors[1], {
-  title: "Christmas Classics #24",
+  title: "Classic Clause #24",
   santaVideo: "videos/day01-santa.mp4",
   revealVideo: "videos/day01-reveal.mp4",
   options: ["James Tedesco", "Reece Walsh", "Elf McSnowflake", "Kalyn Ponga"],
@@ -312,6 +321,7 @@ function render() {
   if (PREVIEW_ALL || FAKE_DATE) { b.textContent = PREVIEW_ALL ? "Preview mode: all doors unlocked" : "Preview mode: simulating " + FAKE_DATE; b.classList.add("show"); }
   else b.classList.remove("show");
 
+  fitToFrame();
   const grid = $("grid"); grid.innerHTML = "";
   CONFIG.order.forEach((n) => {
     const locked = n > limit, opened = state.guesses[n] !== undefined && !locked;   // doors stay open only once guessed
@@ -542,6 +552,36 @@ function postHeight() {
 window.addEventListener("resize", postHeight);
 window.addEventListener("load", postHeight);
 if (window.ResizeObserver) new ResizeObserver(postHeight).observe(document.body);
+
+/* ===== Fit to a fixed-height frame =====
+   Many CMS embeds give the iframe a fixed height and no way to resize it. In that case the
+   calendar sizes its doors (and picks 3, 4, 6 or 8 across) so the whole thing fits the frame. */
+const AUTOHEIGHT = params.get("autoheight") === "1";   // set by embed.js, which resizes the frame instead
+function fitToFrame() {
+  const g = $("grid");
+  if (!g) return;
+  g.classList.remove("fit"); g.style.gridTemplateColumns = ""; g.style.justifyContent = ""; g.style.maxWidth = "";
+  if (!EMBEDDED || AUTOHEIGHT) return;
+  const bs = getComputedStyle(document.body);
+  const W = document.documentElement.clientWidth - parseFloat(bs.paddingLeft) - parseFloat(bs.paddingRight);
+  let used = parseFloat(bs.paddingTop) + parseFloat(bs.paddingBottom) + 30;   // + a safety margin
+  document.querySelectorAll("body > header, body > .demo").forEach(el => { used += el.offsetHeight + parseFloat(getComputedStyle(el).marginBottom || 0) + parseFloat(getComputedStyle(el).marginTop || 0); });
+  const H = window.innerHeight - used, gap = W < 500 ? 8 : 12;
+  let best = { cell: 0, cols: 6 };
+  for (const cols of [3, 4, 6, 8]) {
+    const rows = Math.ceil(24 / cols);
+    const cell = Math.floor(Math.min((W - (cols - 1) * gap) / cols, (H - (rows - 1) * gap) / rows, 170));
+    if (cell >= best.cell) best = { cell, cols };
+  }
+  if (best.cell < 40) return;   // frame far too small: fall back to normal layout and let it scroll
+  g.classList.add("fit");
+  g.style.setProperty("--cell", best.cell + "px");
+  g.style.gap = gap + "px";
+  g.style.gridTemplateColumns = `repeat(${best.cols}, ${best.cell}px)`;
+  g.style.justifyContent = "center";
+  g.style.maxWidth = "none";
+}
+window.addEventListener("resize", fitToFrame);
 
 // Inside a tall iframe the "middle of the screen" can be off-screen, so place the window
 // level with the door that was clicked, and ask the page to scroll it into view.
